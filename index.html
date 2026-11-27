@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catapultas necesarias · Guerras Tribales</title>
+<style>
+  :root{
+    --bg:#0f1216;
+    --bg2:#151a21;
+    --panel:#1b212a;
+    --celda:#1e242d;
+    --celda-alt:#232b35;
+    --vacia:#262d38;
+    --borde:#39424f;
+    --borde-fuerte:#4a5563;
+    --texto:#e6eaf0;
+    --texto-suave:#9aa6b5;
+    --naranja:#e69138;
+    --naranja-2:#f2a94b;
+    --naranja-borde:#8a5a1f;
+    --destacado:#2ecc71;
+    --destacado-2:#25b862;
+    --destacado-texto:#08240f;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    margin:0;
+    padding:28px 16px 70px;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1c2530 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--texto);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1{
+    font-size:23px;
+    font-weight:700;
+    text-align:center;
+    margin:0 0 8px;
+    letter-spacing:.3px;
+    background:linear-gradient(90deg,var(--naranja),var(--naranja-2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .sub{
+    text-align:center;
+    margin:0 auto 22px;
+    max-width:780px;
+    color:var(--texto-suave);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .sub strong{color:var(--texto);}
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:22px;
+  }
+  .controls label{font-weight:600;color:var(--texto);}
+  .controls input{
+    font-size:16px;
+    padding:9px 12px;
+    border:1px solid var(--borde);
+    border-radius:8px;
+    width:150px;
+    background:var(--panel);
+    color:var(--texto);
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .controls input::placeholder{color:#6b7686;}
+  .controls input:focus{
+    border-color:var(--naranja);
+    box-shadow:0 0 0 3px rgba(230,145,56,.22);
+  }
+  .controls button{
+    font-size:14px;
+    font-weight:600;
+    padding:9px 16px;
+    border:1px solid var(--borde);
+    border-radius:8px;
+    background:var(--celda-alt);
+    color:var(--texto);
+    cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .controls button:hover{background:#2b3542; border-color:var(--borde-fuerte);}
+
+  .table-wrap{
+    overflow:auto;
+    max-width:100%;
+    border:1px solid var(--borde);
+    border-radius:12px;
+    background:var(--panel);
+    box-shadow:0 18px 45px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  table{
+    border-collapse:collapse;
+    font-size:13px;
+    white-space:nowrap;
+    margin:0 auto;
+  }
+  th,td{
+    border:1px solid var(--borde);
+    padding:4px 8px;
+    text-align:center;
+    min-width:36px;
+  }
+  thead th{
+    background:linear-gradient(180deg,var(--naranja-2),var(--naranja));
+    color:#20160a;
+    font-weight:700;
+    position:sticky;
+    top:0;
+    z-index:2;
+    border-color:var(--naranja-borde);
+  }
+  tbody th{
+    background:linear-gradient(90deg,var(--naranja),var(--naranja-2));
+    color:#20160a;
+    font-weight:700;
+    position:sticky;
+    left:0;
+    z-index:1;
+    border-color:var(--naranja-borde);
+  }
+  thead th:first-child{
+    left:0;
+    z-index:3;
+  }
+  tbody tr:nth-child(even) td{background:var(--celda-alt);}
+  tbody tr:nth-child(odd) td{background:var(--celda);}
+  td.empty{
+    background:var(--vacia) !important;
+    color:#4a5462;
+  }
+  td.highlight{
+    background:linear-gradient(180deg,var(--destacado),var(--destacado-2)) !important;
+    color:var(--destacado-texto);
+    font-weight:800;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+  }
+
+  .leyenda{
+    text-align:center;
+    font-size:13px;
+    color:var(--texto-suave);
+    margin-top:16px;
+  }
+  .formula{
+    text-align:center;
+    font-size:13px;
+    color:var(--texto-suave);
+    margin-top:10px;
+  }
+  .formula code{
+    background:#10151c;
+    border:1px solid var(--borde);
+    color:var(--naranja-2);
+    padding:3px 8px;
+    border-radius:6px;
+    font-family:"Consolas","Courier New",monospace;
+  }
+</style>
+</head>
+<body>
+
+<h1>Catapultas necesarias para bajar un edificio</h1>
+<p class="sub">
+  Catapultas de <strong>nivel 1</strong> (tecnología simple). Escribe un número y se resaltará,
+  en cada nivel de edificio, la casilla con el valor más alto que siga siendo
+  <strong>menor</strong> que ese número.
+</p>
+
+<div class="controls">
+  <label for="num">Número de catapultas:</label>
+  <input id="num" type="number" min="0" step="1" placeholder="Ej. 100" autofocus>
+  <label for="bonus">Daño adicional a edificios (%):</label>
+  <input id="bonus" type="number" min="0" step="1" value="0" placeholder="Ej. 25">
+  <button id="clear" type="button">Limpiar</button>
+</div>
+
+<div class="table-wrap">
+  <table id="tabla">
+    <thead>
+      <tr id="cabecera"></tr>
+    </thead>
+    <tbody id="cuerpo"></tbody>
+  </table>
+</div>
+
+<p class="leyenda">Filas = nivel del edificio · Columnas = niveles bajados en un solo ataque.</p>
+<p class="formula">
+  Fórmula: <code>catapultas = ⌈ 1,5 · 1,09^nivel · (2 · nivelesBajados − 1) ÷ (1 + bonificación) ⌉</code>
+</p>
+
+<script>
+  const MAX = 30;
+
+  // Modificador de daño adicional a edificios (p. ej. Amplificador de Catapulta: +25%).
+  let bonus = 0;
+
+  // Fórmula de la tabla de Guerras Tribales (catapultas nivel 1).
+  // La bonificación añade daño adicional contra edificios, por lo que reduce
+  // proporcionalmente las catapultas necesarias: ÷ (1 + bonus).
+  function catapultas(nivel, bajados) {
+    return Math.ceil(1.5 * Math.pow(1.09, nivel) * (2 * bajados - 1) / (1 + bonus));
+  }
+
+  const cabecera = document.getElementById('cabecera');
+  const cuerpo   = document.getElementById('cuerpo');
+  const input    = document.getElementById('num');
+  const bonusInput = document.getElementById('bonus');
+
+  // Cabecera
+  const th0 = document.createElement('th');
+  th0.textContent = 'Nivel';
+  cabecera.appendChild(th0);
+  for (let x = 1; x <= MAX; x++) {
+    const th = document.createElement('th');
+    th.textContent = x;
+    cabecera.appendChild(th);
+  }
+
+  // Celdas de datos: guardamos su valor para el resaltado
+  const filas = [];
+
+  function construirFilas() {
+    cuerpo.innerHTML = '';
+    filas.length = 0;
+    for (let nivel = 1; nivel <= MAX; nivel++) {
+      const tr = document.createElement('tr');
+
+      const th = document.createElement('th');
+      th.textContent = nivel;
+      tr.appendChild(th);
+
+      const celdasFila = [];
+      for (let x = 1; x <= MAX; x++) {
+        const td = document.createElement('td');
+        if (x <= nivel) {
+          const valor = catapultas(nivel, x);
+          td.textContent = valor;
+          td.dataset.valor = valor;
+        } else {
+          td.classList.add('empty');
+        }
+        tr.appendChild(td);
+        celdasFila.push(td);
+      }
+      cuerpo.appendChild(tr);
+      filas.push(celdasFila);
+    }
+  }
+
+  construirFilas();
+
+  function resaltar() {
+    // Quitar resaltados anteriores
+    document.querySelectorAll('td.highlight').forEach(td => td.classList.remove('highlight'));
+
+    const n = parseFloat(input.value);
+    if (!isFinite(n)) return;
+
+    // En cada fila, resaltar la casilla de mayor valor que sea < n
+    filas.forEach(fila => {
+      let elegida = null;
+      fila.forEach(td => {
+        if (td.dataset.valor === undefined) return;
+        const v = Number(td.dataset.valor);
+        if (v < n) elegida = td;   // los valores crecen hacia la derecha
+      });
+      if (elegida) elegida.classList.add('highlight');
+    });
+  }
+
+  input.addEventListener('input', resaltar);
+
+  bonusInput.addEventListener('input', () => {
+    const b = parseFloat(bonusInput.value);
+    bonus = (isFinite(b) && b > 0) ? b / 100 : 0;
+    construirFilas();
+    resaltar();
+  });
+
+  document.getElementById('clear').addEventListener('click', () => {
+    input.value = '';
+    resaltar();
+  });
+</script>
+
+</body>
+</html>
